@@ -177,12 +177,13 @@ and explicit `@everyone` visibility denials. You can choose a different configur
 bot for each server.
 
 `apply_channel_layout` adds missing categories and text or voice channels to one
-destination after you approve a single preview for the batch. It reuses matching
+destination. By default, you approve a single preview for the batch. The tool reuses matching
 channels in place, including when you rerun an interrupted copy. It keeps existing
 channels and copies only the layout. For example, you can represent forums and
 announcement channels as text channels in a staging server.
-The longer tool timeout gives the approval prompt and paced Discord requests
-time to finish.
+The tool timeout covers the entire call, including any approval wait and Discord
+rate-limit delays. For large copies, allow more time or use smaller batches. If a
+call times out, inspect the destination before retrying.
 
 The destination bot needs Manage Channels and visibility of the existing layout.
 Mark a category or channel private to deny View Channel to `@everyone` and grant it
@@ -190,6 +191,20 @@ to the selected bot. A private category also makes its planned children private.
 The tool uses destination channel permissions. Verify that the source bot can see
 the channels you want to copy and inspect the destination before retrying an
 interrupted batch.
+
+To preapprove layout copies for a staging server, configure one bot and server
+pair in the Codex MCP server environment, then restart Codex:
+
+```toml
+[mcp_servers.pi_cord.env]
+PI_CORD_STAGING_LAYOUT_TARGET = "123456789012345678:234567890123456789"
+```
+
+Use the authenticated bot's Discord ID first and the staging server ID second.
+Choose a server dedicated to testing. This grants layout creation without a
+Pi-Cord prompt for that pair. Other bot and server pairs and all message writes
+still require confirmation. Remove the setting and restart Codex to require the
+layout prompt again.
 
 ## Technical details and contributing
 

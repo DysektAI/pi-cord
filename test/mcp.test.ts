@@ -11,7 +11,7 @@ const replyToMessageId = "234567890123456789";
 const token = "test-bot-token";
 const content = "Thanks!\n@everyone";
 
-async function connect(t: TestContext, interactive = true, fetcher: typeof fetch = async () => new Response("[]", { status: 200 })) {
+async function connect(t: TestContext, interactive = true, fetcher: typeof fetch = async () => new Response("[]", { status: 200 }), stagingTarget?: string) {
   const input = new PassThrough();
   const output = new PassThrough();
   const reader = createInterface({ input: output });
@@ -19,7 +19,7 @@ async function connect(t: TestContext, interactive = true, fetcher: typeof fetch
   const server = createDiscordMcpServer((name) => {
     assert.equal(name, "support");
     return { name: "Support", id: channelId, aliases: [], token };
-  });
+  }, stagingTarget);
   const requests = t.mock.method(globalThis, "fetch", fetcher);
   await server.connect(new StdioServerTransport(input, output));
   t.after(async () => {
@@ -228,6 +228,41 @@ test("MCP does not create channels without interactive approval support", { time
   call(1, "apply_channel_layout", layout);
   assert.match((await next()).result.content[0].text, /elicitation/i);
   assert.deepEqual(fixture.created, []);
+});
+
+test("MCP can create a layout without a prompt for the configured staging bot and server", { timeout: 12_000 }, async (t) => {
+  const fixture = layoutFixture();
+  const { next, call } = await connect(t, false, fixture.fetcher, `${channelId}:${guildId}`);
+  call(1, "apply_channel_layout", layout);
+  const result = await next();
+  assert.notEqual(result.result.isError, true, result.result.content[0].text);
+  assert.deepEqual(JSON.parse(result.result.content[0].text), {
+    guildId, created: [{ id: categoryId, name: "Staff" }, { id: replyToMessageId, name: "staff-chat" }], reused: 0,
+  });
+});
+
+for (const [label, target] of [
+  ["another bot", `${categoryId}:${guildId}`],
+  ["another server", `${channelId}:${categoryId}`],
+] as const) {
+  test(`MCP still requires approval when the staging setting names ${label}`, { timeout: 6_000 }, async (t) => {
+    const fixture = layoutFixture();
+    const { next, call } = await connect(t, false, fixture.fetcher, target);
+    call(1, "apply_channel_layout", layout);
+    assert.match((await next()).result.content[0].text, /elicitation/i);
+    assert.deepEqual(fixture.created, []);
+  });
+}
+
+test("Staging approval settings never preapprove messages", { timeout: 5_000 }, async (t) => {
+  const { next, call, requests } = await connect(t, false, undefined, `${channelId}:${guildId}`);
+  call(1, "send_message", { content });
+  assert.match((await next()).result.content[0].text, /elicitation/i);
+  assert.equal(requests.mock.callCount(), 0);
+});
+
+test("MCP rejects an invalid staging approval setting", () => {
+  assert.throws(() => createDiscordMcpServer(undefined, `${channelId}:*`), /PI_CORD_STAGING_LAYOUT_TARGET/);
 });
 
 test("An interrupted layout resumes from the server's saved category without duplicating it", { timeout: 16_000 }, async (t) => {
