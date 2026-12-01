@@ -151,6 +151,7 @@ in the Codex host's `~/.codex/config.toml`:
 command = "node"
 args = ["--experimental-strip-types", "C:/path/to/pi-cord/src/mcp-stdio.ts"]
 default_tools_approval_mode = "approve"
+tool_timeout_sec = 180
 ```
 
 Use the absolute path to `mcp-stdio.ts`. If Desktop cannot find Node, set
@@ -169,6 +170,26 @@ message in one confirmation. The MCP approval setting above skips Codex's extra
 tool-level prompt. Pi-Cord still requires confirmation for each send. Use an
 interactive Codex permissions mode that supports MCP prompts to send messages.
 Mentions do not ping, and a reply fails if the target message is gone.
+
+For a server layout, use `list_guilds` to identify the source and destination, then
+`list_channels` to inspect the visible names, types, positions, category nesting,
+and explicit `@everyone` visibility denials. You can choose a different configured
+bot for each server.
+
+`apply_channel_layout` adds missing categories and text or voice channels to one
+destination after you approve a single preview for the batch. It reuses matching
+channels in place, including when you rerun an interrupted copy. It keeps existing
+channels and copies only the layout. For example, you can represent forums and
+announcement channels as text channels in a staging server.
+The longer tool timeout gives the approval prompt and paced Discord requests
+time to finish.
+
+The destination bot needs Manage Channels and visibility of the existing layout.
+Mark a category or channel private to deny View Channel to `@everyone` and grant it
+to the selected bot. A private category also makes its planned children private.
+The tool uses destination channel permissions. Verify that the source bot can see
+the channels you want to copy and inspect the destination before retrying an
+interrupted batch.
 
 ## Technical details and contributing
 
