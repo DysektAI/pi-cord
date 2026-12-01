@@ -108,7 +108,7 @@ export function resolveAuth(account: Account, botName?: string): { headers: Reco
   if (account === "user") {
     if (botName !== undefined) throw new Error('The "bot" argument cannot be combined with account="user".');
     const userToken = process.env.DISCORD_USER_TOKEN;
-    if (!token(userToken)) throw new Error("DISCORD_USER_TOKEN is missing or invalid. User-token mode is unsupported and risks account termination.");
+    if (!token(userToken)) throw new Error("DISCORD_USER_TOKEN is missing or invalid. Configure it privately in the environment that launches Pi.");
     return { headers: { Authorization: userToken } };
   }
   if (account !== "bot") throw new Error("Discord account must be bot or user.");

@@ -109,7 +109,7 @@ One generic `discord` tool keeps the model-facing interface small:
 | `path` | API-relative path, such as `/channels/123/messages?limit=25` |
 | `body` | Optional JSON object for writes; GET bodies are rejected |
 | `bot` | Optional configured bot name, alias, or ID |
-| `account` | `bot` by default; explicit `user` selects the unsupported mode below |
+| `account` | `bot` by default; select `user` when asked to use a personal Discord account |
 
 Example requests:
 
@@ -169,36 +169,19 @@ a permissions boundary, a way to avoid detection, or a guarantee against sanctio
 
 ## Unsupported user-token mode and acceptable use
 
-The intended workflow is human-directed assistance: understanding conversations,
-reviewing feedback, drafting replies, and approving individual actions. It is not
-intended for spam, raids, unsolicited mass messaging, destructive bulk operations,
-credential theft, or evasion of Discord's rules or protections.
+In Pi, ask explicitly to use your personal Discord account. The tool uses
+`account="user"` and omits `bot`. Set `DISCORD_USER_TOKEN` in Pi's launch
+environment, not in chat. A missing or invalid credential produces an error,
+not a fallback to a bot.
 
-**Discord prohibits automating normal user accounts outside its OAuth2/bot APIs.**
-This applies even when a request is read-only, manually initiated, low-volume, or
-something you could do in the Discord client. Benign intent does not make normal
-user-token access ToS-compliant. See Discord's
-[Automated User Accounts (Self-Bots) policy](https://support.discord.com/hc/en-us/articles/115002192352-Automated-User-Accounts-Self-Bots).
+```json
+{"method":"GET","path":"/channels/123/messages?limit=25","account":"user"}
+```
 
-For compatibility with existing personal workflows, the package retains an
-explicit, unsupported `account="user"` mode using a privately configured
-`DISCORD_USER_TOKEN`. It is never selected automatically and cannot be combined
-with `bot`. No token-extraction, account-creation, or detection-evasion assistance
-is provided. An interactive warning appears on its first use in each session.
-The policy and account risks apply equally in headless mode, where no warning UI
-is available. Writes still require individual confirmation.
-
-**Use the supported bot-account mode if you require compliance with Discord's
-normal automation model.** Do not use any mode to bypass access restrictions or
-server rules. You are responsible for your credentials, permissions, actions,
-and applicable legal and platform obligations. User-token mode can lead to
-account termination; throttling and approval do not remove that risk.
-
-This independent project is not affiliated with or endorsed by Discord. The
-software is provided without warranty under the [MIT License](../LICENSE), including
-its limitation of liability to the extent permitted by applicable law. This notice
-is not legal advice, permission from Discord, or a guarantee that liability can be
-excluded in every jurisdiction.
+Pi shows a brief notice on first interactive use each session. Reads need no
+confirmation; writes still require individual confirmation. Do not use the tool
+for spam, raids, bulk destructive actions, or evasion. See
+[user-token risk](../SECURITY.md#user-token-risk) for Discord's policy.
 
 ## Migration
 

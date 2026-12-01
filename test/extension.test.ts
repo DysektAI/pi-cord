@@ -50,13 +50,25 @@ test("retains one discord tool and headless reads need no approval", async () =>
   assert.equal(confirmations.length, 0);
   assert.equal((result.details as { account: string }).account, "bot");
 });
-test("user read stays explicit and unprefixed, with a policy warning", async () => {
+test("tool guidance tells models how to select a personal account", () => {
+  const { tool } = setup();
+  assert.match(tool.promptSnippet ?? "", /account="user" when asked to use the personal account/);
+  assert.ok(tool.promptGuidelines?.some((line) => /set account="user" and omit bot/.test(line)));
+});
+test("user read stays explicit and unprefixed, with one short notice", async () => {
   const { execute, warnings } = setup();
   await execute({ ...read, account: "user" });
-  assert.equal((requests[0].options?.headers as Record<string, string>).Authorization, "fake-user-token");
+  await execute({ ...read, account: "user" });
+  assert.deepEqual(requests.map(({ options }) => (options?.headers as Record<string, string>).Authorization), ["fake-user-token", "fake-user-token"]);
   assert.equal(warnings.length, 1);
-  assert.match(warnings[0], /including reads/);
-  assert.match(warnings[0], /terminate/);
+  assert.match(warnings[0], /Using your personal Discord account/);
+});
+test("missing personal credential does not fall back to the configured bot", async () => {
+  delete process.env.DISCORD_USER_TOKEN;
+  const { execute, warnings } = setup();
+  await assert.rejects(execute({ ...read, account: "user" }), /DISCORD_USER_TOKEN is missing or invalid/);
+  assert.equal(requests.length, 0);
+  assert.equal(warnings.length, 0);
 });
 test("writes require approval inside execute for both account types", async () => {
   for (const account of ["bot", "user"]) {
@@ -78,7 +90,7 @@ test("approval sends prepared body once, with mention protection and correct acc
   const { execute, confirmations } = setup();
   await execute({ ...write, account: "user" });
   assert.equal(requests.length, 1);
-  assert.match(confirmations[0], /personal account/);
+  assert.match(confirmations[0], /personal Discord account/);
   const body = JSON.parse(String(requests[0].options?.body));
   assert.deepEqual(body.allowed_mentions, { parse: [], replied_user: false });
   assert.equal(body.content, "Hello @everyone");
