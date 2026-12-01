@@ -181,8 +181,9 @@ destination. By default, you approve a single preview for the batch. The tool re
 channels in place, including when you rerun an interrupted copy. It keeps existing
 channels and copies only the layout. For example, you can represent forums and
 announcement channels as text channels in a staging server.
-The longer tool timeout gives the approval prompt and paced Discord requests
-time to finish.
+The tool timeout covers the entire call, including any approval wait and Discord
+rate-limit delays. For large copies, allow more time or use smaller batches. If a
+call times out, inspect the destination before retrying.
 
 The destination bot needs Manage Channels and visibility of the existing layout.
 Mark a category or channel private to deny View Channel to `@everyone` and grant it
