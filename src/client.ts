@@ -11,6 +11,7 @@ export interface Request {
   method: Method;
   path: string;
   body?: Record<string, unknown>;
+  maxResponseBytes?: number;
 }
 export interface ResponseData {
   status: number;
@@ -55,7 +56,7 @@ function seconds(value: unknown): number | undefined {
   return Number.isFinite(number) && number >= 0 ? number * 1_000 : undefined;
 }
 
-async function boundedText(response: Response): Promise<{ text: string; truncated: boolean }> {
+async function boundedText(response: Response, maxBytes: number): Promise<{ text: string; truncated: boolean }> {
   if (!response.body) return { text: "", truncated: false };
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -65,12 +66,12 @@ async function boundedText(response: Response): Promise<{ text: string; truncate
     while (true) {
       const { done, value } = await reader.read();
       if (done) return { text: text + decoder.decode(), truncated: false };
-      const remaining = MAX_RESPONSE_BYTES - bytes;
+      const remaining = maxBytes - bytes;
       text += decoder.decode(value.subarray(0, remaining), { stream: true });
       bytes += value.byteLength;
-      if (bytes > MAX_RESPONSE_BYTES) {
+      if (bytes > maxBytes) {
         await reader.cancel();
-        return { text: text + decoder.decode() + "\n…[truncated at 50,000 bytes; request a smaller page]", truncated: true };
+        return { text: text + decoder.decode() + `\n…[truncated at ${new Intl.NumberFormat("en-US").format(maxBytes)} bytes; request a smaller page]`, truncated: true };
       }
     }
   } finally {
@@ -143,7 +144,7 @@ export class DiscordClient {
       const reset = seconds(response.headers.get("x-ratelimit-reset-after"));
       if (exhausted && reset !== undefined) this.nextRequestAt = Math.max(this.nextRequestAt, this.runtime.now() + reset);
       if (response.status === 401) this.unauthorized = true;
-      const result = await boundedText(response);
+      const result = await boundedText(response, response.ok ? request.maxResponseBytes ?? MAX_RESPONSE_BYTES : MAX_RESPONSE_BYTES);
       if (response.status === 429) {
         let retry: unknown;
         try { retry = JSON.parse(result.text).retry_after; } catch { /* Header remains usable. */ }
