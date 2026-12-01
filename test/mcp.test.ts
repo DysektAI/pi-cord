@@ -243,7 +243,10 @@ test("An interrupted layout resumes from the server's saved category without dup
   call(1, "apply_channel_layout", layout);
   const firstPrompt = await next();
   send({ id: firstPrompt.id, result: { action: "accept", content: { confirm: true } } });
-  assert.match((await next()).result.content[0].text, /stopped at "staff-chat" after Discord returned 1 new channel IDs/);
+  const failure = (await next()).result.content[0].text;
+  assert.match(failure, /stopped at "staff-chat"/);
+  assert.match(failure, new RegExp(`"Staff" \\(${categoryId}\\)`));
+  assert.match(failure, /Inspect the destination before retrying/);
   assert.equal(fixture.created.length, 1);
   call(2, "apply_channel_layout", layout);
   const secondPrompt = await next();
@@ -280,3 +283,27 @@ test("Layout matches text and voice channels with the same name independently", 
   assert.deepEqual(planLayout(entries, existing, guildId).map((entry) => entry.id), [channelId, categoryId]);
   assert.throws(() => planLayout(entries, [...existing, { ...existing[0], id: replyToMessageId }], guildId), /conflicts/);
 });
+
+test("Layout rejects an existing public channel for a private entry", () => {
+  const entries = layoutEntries([{ name: oldChannel.name, type: "text", private: true }], []);
+  assert.throws(() => planLayout(entries, [oldChannel], guildId), /conflicts/);
+});
+
+for (const field of ["permission_overwrites", "parent_id"] as const) {
+  test(`MCP stops when Discord omits the created channel's ${field}`, { timeout: 12_000 }, async (t) => {
+    const fixture = layoutFixture();
+    const { next, send, call } = await connect(t, true, async (url, options) => {
+      const result = await fixture.fetcher(url, options);
+      if (options?.method !== "POST" || JSON.parse(String(options.body)).type !== 0) return result;
+      const channel = await result.json();
+      delete channel[field];
+      return Response.json(channel, { status: 201 });
+    });
+    call(1, "apply_channel_layout", layout);
+    const prompt = await next();
+    send({ id: prompt.id, result: { action: "accept", content: { confirm: true } } });
+    const result = await next();
+    assert.equal(result.result.isError, true);
+    assert.match(result.result.content[0].text, /differs from the approved layout/);
+  });
+}

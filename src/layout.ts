@@ -139,7 +139,8 @@ export async function createLayout(
           throw new Error("The new channel differs from the approved layout.");
         }
       } catch (error) {
-        throw new Error(`Layout stopped at ${JSON.stringify(entry.name)} after Discord returned ${created.length} new channel IDs. Inspect the destination before retrying. ${error instanceof Error ? error.message : ""}`);
+        const confirmed = created.map(({ name, id }) => `${JSON.stringify(name)} (${id})`).join(", ");
+        throw new Error(`Layout stopped at ${JSON.stringify(entry.name)}. Confirmed creations: ${confirmed || "none"}. Inspect the destination before retrying. ${error instanceof Error ? error.message : ""}`);
       }
     }
     if (entry.type === 4) categories.set(entry.name, id);
