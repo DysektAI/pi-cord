@@ -20,11 +20,10 @@ messages. Do not ask the agent to post private messages or credentials publicly.
 
 ## User-token risk
 
-Discord forbids normal-user-account automation outside its OAuth2/bot APIs, including
-read-only and human-directed token requests. Unsupported user-token mode is retained
-for compatibility, not endorsed as compliant. It can result in account termination.
-Neither rate limiting, human approval, nor a disclaimer changes Discord's policy.
-See the [usage notice](docs/technical-guide.md#unsupported-user-token-mode-and-acceptable-use).
+Discord's [automated user account policy](https://support.discord.com/hc/en-us/articles/115002192352-Automated-User-Accounts-Self-Bots)
+prohibits normal-user-account automation outside its OAuth2/bot APIs, including
+reads. User-token use can result in account termination. Bot access is the
+supported alternative.
 
 ## Transport limitations
 

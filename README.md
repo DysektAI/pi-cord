@@ -133,10 +133,12 @@ prompts. Reads can succeed even when changes are blocked.
 
 **Can I use my personal Discord account?**
 
-Use a bot account for the supported setup. The retained user-token mode is
-unsupported and risks account termination. Read the
-[user-token warning](docs/technical-guide.md#unsupported-user-token-mode-and-acceptable-use)
-before considering it. It is never selected automatically.
+In Pi, set `DISCORD_USER_TOKEN` privately in Pi's launch environment and ask
+explicitly, for example: “Read the latest messages in channel CHANNEL_ID using my
+personal Discord account.” Pi-Cord tells the model to select `account="user"`;
+writes still require confirmation. Bots remain the default, and the Codex MCP
+server is bot-only.
+See [user-token risk](SECURITY.md#user-token-risk).
 
 ## Use in Codex
 
