@@ -7,10 +7,10 @@
 Read conversations, summarize feedback, and draft replies from [Pi](https://pi.dev).
 You review and approve each request that changes data before it reaches Discord.
 
-Pi-Cord is a Pi extension. It uses Discord's API directly, so you do not need to
-run a separate bot service or keep a background connection open.
+Pi-Cord works in Pi and in Codex Desktop and CLI. It uses Discord's API directly,
+so you do not need to run a separate bot service or keep a background connection open.
 
-[Get started](#get-started) · [Examples](#try-it) · [Technical guide](docs/technical-guide.md) · [Security](SECURITY.md)
+[Get started in Pi](#get-started) · [Use in Codex](#use-in-codex) · [Technical guide](docs/technical-guide.md) · [Security](SECURITY.md)
 
 ## What you can do
 
@@ -137,6 +137,36 @@ Use a bot account for the supported setup. The retained user-token mode is
 unsupported and risks account termination. Read the
 [user-token warning](docs/technical-guide.md#unsupported-user-token-mode-and-acceptable-use)
 before considering it. It is never selected automatically.
+
+## Use in Codex
+
+Use Node.js 22.19 or later. Clone this repository to a directory you plan to keep,
+then run `npm ci --omit=dev --ignore-scripts` in the checkout. Register the server
+in the Codex host's `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.pi_cord]
+command = "node"
+args = ["--experimental-strip-types", "C:/path/to/pi-cord/src/mcp-stdio.ts"]
+default_tools_approval_mode = "approve"
+```
+
+Use the absolute path to `mcp-stdio.ts`. If Desktop cannot find Node, set
+`command` to the absolute path to your Node executable. Restart Desktop or start
+a new CLI session, then check `/mcp`. Desktop and CLI share this configuration
+when they run on the same host.
+
+The server can use your existing private `~/.pi/agent/discord.json`, even if Pi
+isn't installed. For environment-based credentials, set `env_vars` on the MCP
+server to the names you use, such as `["DISCORD_BOT_TOKEN"]`, and make them available
+to the Codex process. Keep token values out of `config.toml`.
+
+Reading history and drafting replies require no Pi-Cord confirmation. When you
+ask Codex to send a message, Pi-Cord shows the sending bot, destination and exact
+message in one confirmation. The MCP approval setting above skips Codex's extra
+tool-level prompt. Pi-Cord still requires confirmation for each send. Use an
+interactive Codex permissions mode that supports MCP prompts to send messages.
+Mentions do not ping, and a reply fails if the target message is gone.
 
 ## Technical details and contributing
 
