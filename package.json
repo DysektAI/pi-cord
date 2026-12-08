@@ -8,7 +8,7 @@
   "repository": {"type": "git", "url": "git+https://github.com/DysektAI/pi-cord.git"},
   "bugs": {"url": "https://github.com/DysektAI/pi-cord/issues"},
   "homepage": "https://github.com/DysektAI/pi-cord#readme",
-  "engines": {"node": ">=22.19.0"},
+  "engines": {"node": "^22.19.0 || >=23.8.0"},
   "pi": {"extensions": ["./src/index.ts"]},
   "files": ["src/", "docs/", "README.md", "SECURITY.md", "NOTICE", "LICENSE"],
   "peerDependencies": {"@earendil-works/pi-coding-agent": "*", "typebox": "*"},
@@ -25,10 +25,10 @@
     "ws": "8.23.1"
   },
   "scripts": {
-    "test": "node --test \"test/*.test.ts\"",
+    "test": "node --experimental-strip-types --test \"test/*.test.ts\"",
     "test:mutations": "python3 scripts/check-mutations.py",
     "typecheck": "tsc --pretty false",
     "verify": "npm run typecheck && npm test",
-    "test:load": "node scripts/check-load.ts"
+    "test:load": "node --experimental-strip-types scripts/check-load.ts"
   }
 }

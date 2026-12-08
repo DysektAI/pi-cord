@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory(prefix="pi-cord-mutations-") as temp:
         if original.count(before) != 1:
             raise SystemExit(f"Mutation target must match exactly once: {label}")
         target.write_text(original.replace(before, after))
-        result = subprocess.run(["node", "--test", "--test-reporter=tap", f"--test-name-pattern={pattern}", *map(str, sorted((checkout / "test").glob("*.test.ts")))], cwd=checkout, capture_output=True, text=True, timeout=15)
+        result = subprocess.run(["node", "--experimental-strip-types", "--test", "--test-reporter=tap", f"--test-name-pattern={pattern}", *map(str, sorted((checkout / "test").glob("*.test.ts")))], cwd=checkout, capture_output=True, text=True, timeout=15)
         target.write_text(original)
         if result.returncode == 0 or "not ok" not in result.stdout or "ERR_ASSERTION" not in result.stdout or "ERR_MODULE_NOT_FOUND" in result.stderr:
             print(result.stdout, result.stderr)

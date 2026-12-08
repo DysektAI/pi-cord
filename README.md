@@ -24,7 +24,8 @@ grant access to private channels or server features your bot cannot use.
 
 ## Get started
 
-You need **Node.js 22.19 or later**, **Git**, **Pi**, and permission to add a bot to your
+You need **Node.js 22.19+ on the 22.x line, or Node.js 23.8+** (an active LTS
+release is recommended), **Git**, **Pi**, and permission to add a bot to your
 Discord server. A bot is a Discord account created for tools and integrations.
 
 ### 1. Install Pi-Cord
@@ -142,14 +143,14 @@ See [user-token risk](SECURITY.md#user-token-risk).
 
 ## Use in Codex
 
-Use Node.js 22.19 or later. Clone this repository to a directory you plan to keep,
-then run `npm ci --omit=dev --ignore-scripts` in the checkout. Register the server
-in the Codex host's `~/.codex/config.toml`:
+Use a supported Node.js version listed above. Clone this repository to a directory
+you plan to keep, then run `npm ci --omit=dev --ignore-scripts` in the checkout.
+Register the server in the Codex host's `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.pi_cord]
 command = "node"
-args = ["C:/path/to/pi-cord/src/mcp-stdio.ts"]
+args = ["--experimental-strip-types", "C:/path/to/pi-cord/src/mcp-stdio.ts"]
 default_tools_approval_mode = "approve"
 tool_timeout_sec = 180
 ```

@@ -10,7 +10,9 @@ The existing `discord` tool name, multi-bot selection, environment variables, an
 
 ## Install
 
-Requires Node 22.19+, Git, and Pi. Install the Git package:
+Requires Node 22.19+ on the 22.x line, or Node 23.8+, plus Git and Pi. The Pi SDK's
+Undici dependency requires Node's Zstandard API, which is absent in Node 23.0–23.7.
+Install the Git package:
 
 ```sh
 pi install git:github.com/DysektAI/pi-cord
