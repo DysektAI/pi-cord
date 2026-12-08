@@ -26,7 +26,7 @@ MUTATIONS = [
     ("webhook mention protection", "src/index.ts", 'if (body && messageWrite) {', 'if (body && messageWrite && pathname.includes("/channels/")) {', "webhook message writes"),
     ("encoded-route mention protection", "src/index.ts", 'decodeURIComponent(new URL(url).pathname)', 'new URL(url).pathname', "encoded native message paths"),
     ("encoded URL preservation", "src/index.ts", '{ method, path, body }, operationSignal', '{ method, path: decodeURIComponent(path), body }, operationSignal', "encoded native message paths"),
-    ("SDK security override", "package.json", '"undici": "8.12.4"', '"undici": "8.10.2"', "SDK dependency override keeps"),
+    ("SDK Undici resolution", "package-lock.json", '"version": "8.12.4"', '"version": "8.10.2"', "SDK dependency graph keeps"),
     ("SDK minimatch override", "package.json", '"minimatch": "11.0.10"', '"minimatch": "10.2.6"', "SDK minimatch override keeps"),
     ("SDK matcher override", "package.json", '"@isaacs/nonrecursive-glob-match": "1.1.0"', '"@isaacs/nonrecursive-glob-match": "1.0.0"', "SDK minimatch override keeps"),
 ]
@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory(prefix="pi-cord-mutations-") as temp:
         if original.count(before) != 1:
             raise SystemExit(f"Mutation target must match exactly once: {label}")
         target.write_text(original.replace(before, after))
-        result = subprocess.run(["node", "--experimental-strip-types", "--test", "--test-reporter=tap", f"--test-name-pattern={pattern}", *map(str, sorted((checkout / "test").glob("*.test.ts")))], cwd=checkout, capture_output=True, text=True, timeout=15)
+        result = subprocess.run(["node", "--test", "--test-reporter=tap", f"--test-name-pattern={pattern}", *map(str, sorted((checkout / "test").glob("*.test.ts")))], cwd=checkout, capture_output=True, text=True, timeout=15)
         target.write_text(original)
         if result.returncode == 0 or "not ok" not in result.stdout or "ERR_ASSERTION" not in result.stdout or "ERR_MODULE_NOT_FOUND" in result.stderr:
             print(result.stdout, result.stderr)
