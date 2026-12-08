@@ -149,7 +149,7 @@ in the Codex host's `~/.codex/config.toml`:
 ```toml
 [mcp_servers.pi_cord]
 command = "node"
-args = ["--experimental-strip-types", "C:/path/to/pi-cord/src/mcp-stdio.ts"]
+args = ["C:/path/to/pi-cord/src/mcp-stdio.ts"]
 default_tools_approval_mode = "approve"
 tool_timeout_sec = 180
 ```
