@@ -34,15 +34,15 @@ Overrides also do not rewrite Pi's prebuilt CLI/RPC bundles. A clean dependency
 audit does not establish that the code embedded in those bundles is patched.
 
 Use a reviewed SDK release with a clean full dependency audit. For an npm-managed
-host importing the unbundled `@earendil-works/pi-coding-agent@1.8.0` SDK, apply these
+host importing the unbundled `@earendil-works/pi-coding-agent@1.10.0` SDK, apply these
 overrides in the **host project's root** `package.json`, then regenerate its lock
-and reinstall through the host's trusted workflow (SDK 1.8.0 already depends on
+and reinstall through the host's trusted workflow (SDK 1.10.0 already depends on
 `undici@8.12.4`, so Undici needs no override):
 
 ```json
 {
   "overrides": {
-    "@earendil-works/pi-coding-agent@1.8.0": {
+    "@earendil-works/pi-coding-agent@1.10.0": {
       "minimatch": "11.0.10",
       "@isaacs/nonrecursive-glob-match": "1.1.0"
     }
@@ -222,7 +222,7 @@ Tests use fake tokens and mocked HTTP. They never call Discord or use your real
 credential files. The pinned Pi SDK's development dependency uses scoped security
 overrides for `minimatch@11.0.10` and its matcher
 `@isaacs/nonrecursive-glob-match@1.1.0`; retain them until an SDK update resolves
-reviewed, patched versions. SDK 1.8.0 already resolves `undici@8.12.4`, which
+reviewed, patched versions. SDK 1.10.0 already resolves `undici@8.12.4`, which
 `test/dependencies.test.ts` asserts. The matcher is pinned separately so a lock refresh
 cannot silently substitute an unreviewed release.
 This does not patch a consuming host or Pi's prebuilt bundles; see
