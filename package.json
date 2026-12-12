@@ -14,13 +14,13 @@
   "peerDependencies": {"@earendil-works/pi-coding-agent": "*", "typebox": "*"},
   "dependencies": { "@modelcontextprotocol/server": "2.4.0", "zod": "4.6.7" },
   "devDependencies": {
-    "@earendil-works/pi-coding-agent": "1.8.0",
+    "@earendil-works/pi-coding-agent": "1.10.0",
     "@types/node": "22.20.8",
     "typebox": "1.4.8",
     "typescript": "7.0.2"
   },
   "overrides": {
-    "@earendil-works/pi-coding-agent@1.8.0": { "minimatch": "11.0.10", "@isaacs/nonrecursive-glob-match": "1.1.0" },
+    "@earendil-works/pi-coding-agent@1.10.0": { "minimatch": "11.0.10", "@isaacs/nonrecursive-glob-match": "1.1.0" },
     "standardwebhooks": "1.1.1",
     "ws": "8.23.1"
   },
