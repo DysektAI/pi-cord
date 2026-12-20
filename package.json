@@ -12,11 +12,11 @@
   "pi": {"extensions": ["./src/index.ts"]},
   "files": ["src/", "docs/", "README.md", "SECURITY.md", "NOTICE", "LICENSE"],
   "peerDependencies": {"@earendil-works/pi-coding-agent": "*", "typebox": "*"},
-  "dependencies": { "@modelcontextprotocol/server": "2.4.0", "zod": "4.6.7" },
+  "dependencies": { "@modelcontextprotocol/server": "2.5.0", "zod": "4.6.7" },
   "devDependencies": {
     "@earendil-works/pi-coding-agent": "1.10.0",
     "@types/node": "22.20.8",
-    "typebox": "1.4.8",
+    "typebox": "1.4.9",
     "typescript": "7.0.2"
   },
   "overrides": {
