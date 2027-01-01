@@ -43,8 +43,8 @@ and reinstall through the host's trusted workflow (SDK 1.12.0 already depends on
 {
   "overrides": {
     "@earendil-works/pi-coding-agent@1.12.0": {
-      "minimatch": "11.0.13",
-      "@isaacs/nonrecursive-glob-match": "1.1.0"
+      "minimatch": "11.0.31",
+      "@isaacs/nonrecursive-glob-match": "1.1.14"
     }
   }
 }
@@ -220,8 +220,8 @@ npm pack --dry-run
 
 Tests use fake tokens and mocked HTTP. They never call Discord or use your real
 credential files. The pinned Pi SDK's development dependency uses scoped security
-overrides for `minimatch@11.0.13` and its matcher
-`@isaacs/nonrecursive-glob-match@1.1.0`; retain them until an SDK update resolves
+overrides for `minimatch@11.0.31` and its matcher
+`@isaacs/nonrecursive-glob-match@1.1.14`; retain them until an SDK update resolves
 reviewed, patched versions. SDK 1.12.0 already resolves `semver@7.8.6` and
 `undici@8.12.4`; `test/dependencies.test.ts` asserts the latter. The matcher is pinned separately so a lock refresh
 cannot silently substitute an unreviewed release.
